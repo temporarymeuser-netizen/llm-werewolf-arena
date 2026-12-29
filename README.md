@@ -1,0 +1,91 @@
+# LLM Werewolf Arena
+
+Run hidden-role experiments with language models from a Python terminal. Give each seat a model and a prompt strategy, watch the public debate, then compare decisions with the evidence each seat could see. The engine determines the winner. A separate model evaluates play after the game.
+
+Python 3.11+ • MIT • 6–18 seats • 28 roles • No runtime dependencies
+
+## Quickstart
+
+From the project root, install into a virtual environment. These commands use PowerShell.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install .
+werewolf-arena --offline --seed 42 --quiet
+```
+
+On macOS or Linux use `python3 -m venv .venv` and `source .venv/bin/activate`. If shell activation is unavailable, use the environment's Python executable with `-m werewolf_arena`. The offline check runs scripted seats without sending requests or inventing judge scores.
+
+### First six-seat model game
+
+Export the key in the current shell. The CLI reads environment variables directly. It does not load a dotenv file.
+
+```powershell
+$env:OPENAI_API_KEY = [System.Net.NetworkCredential]::new("", (Read-Host "OpenAI API key" -AsSecureString)).Password
+werewolf-arena --mode arena --seed 42
+```
+
+For Bash use `read -rs OPENAI_API_KEY && export OPENAI_API_KEY`. Start with one game. **Each decision, speech, skill opportunity and evaluation can incur API charges.** Requests are sequential. The default player is [GPT-5.4 mini](https://developers.openai.com/api/docs/models/gpt-5.4-mini) and the default judge is [GPT-5.4](https://developers.openai.com/api/docs/models/gpt-5.4). The key must have access to both. Set `--model` and `--judge-model` to accessible IDs if needed. You can explicitly reuse a player model as judge. Record that choice when discussing possible bias.
+
+The starting deck contains two wolves, two villagers, a seer and a witch. With the six-seat defaults the pack must eliminate the good side. Equal faction sizes do not end play.
+
+### Experiments
+
+```sh
+werewolf-arena --config examples/arena.toml --games 10 --seed 100 --quiet
+werewolf-arena --mode mixed
+werewolf-arena --players 12 --model openai:gpt-5.4-mini --model ollama:llama3.2 --judge-model openai:gpt-5.4
+werewolf-arena --config examples/local.toml
+```
+
+- **arena** displays public speeches, private decision summaries, night actions and ballots. Summaries are short explanations supplied by the agent. They are not hidden model traces.
+- **mixed** gives seat 1 to a human. Type exactly one offered action or enter a message when prompted. Only your authorized events appear during play. Open the completed game file to review all seats. Use a fresh random seed for blind games.
+- **Providers** use OpenAI-compatible Chat Completions. [Gemini](https://ai.google.dev/gemini-api/docs/openai) uses `GEMINI_API_KEY`. [Ollama](https://docs.ollama.com/api/openai-compatibility) needs a running server with installed models. Edit [the multi-provider example](examples/multi.toml) for your model IDs. Use [the local example](examples/local.toml) to keep **both** players and judge local. Selecting a local player alone still uses a cloud judge by default.
+- **Configuration** uses TOML. CLI model flags override the corresponding file settings. Provider entries require a trusted `base_url` and `key_env` containing a variable name. Set `json_mode = false` for endpoints without JSON mode. The same strict parser still validates each reply. Only use configurations you trust, since they select where credentials and game data go.
+
+## Read an experiment
+
+Each invocation creates a unique directory under `reports/` or `--out PATH`. Every completed game is saved before the judge request. The judge receives the transcript including private actions, roles, summaries and human text. Model labels and strategy names are withheld, but players may identify themselves in speech. Keep reports private unless deliberately redacted.
+
+| File | Contents |
+| --- | --- |
+| `game-0001.json` | Seed, rules, seat assignments, strategy text, events, winner, usage, evidence and per-seat assessments |
+| `leaderboard.json` | Cumulative model, side, role and strategy rows sorted by seat win rate within each group |
+
+Compare like-for-like decks, prompts and judge versions. A seed reproduces the deal, not provider responses. The lineup rotates between games. An explicit seed increments each game. Without one, deals use independent random seeds. Six seats in one game are correlated observations. Report the game count and faction breakdown alongside any ranking. See [metrics and limitations](docs/architecture.md#measurement).
+
+Exit code 2 indicates configuration, I/O or incomplete play. A failed judge leaves a pending record and returns 3 after the batch. Retry with the same provider configuration. This creates a new evaluation directory and keeps the original files unchanged.
+
+```sh
+werewolf-arena --rejudge reports/RUN_ID/game-0001.json --judge-model openai:gpt-5.4
+```
+
+## Architecture
+
+```mermaid
+flowchart LR
+  CLI --> Engine
+  Engine -->|seat-specific view| Player
+  Player --> HumanPlayer
+  Player --> LLMAgentPlayer
+  LLMAgentPlayer --> Provider
+  Player -->|validated action| Engine
+  Engine -->|events| Recorder
+  Recorder -->|after game| Judge
+  Recorder --> Metrics
+  Judge --> Metrics
+  Metrics --> Reports
+```
+
+The engine owns rule state. Players receive copied, filtered views. Each provider call starts a fresh conversation. A player's words are untrusted game content. A player can bluff or voluntarily disclose information in public. The view filter prevents direct access to another seat's private state. It does not prevent inference, prompt injection or data retention by a provider.
+
+## Contribute a role or strategy
+
+Add a role description and faction in `roles/registry.py`, register a handler in `roles/abilities.py`, choose its timing in `engine/night.py`, and test what every affected seat sees. For a prompt experiment, add a named entry under `[prompts]` in a TOML file and include its name in `strategies`. See [the role walkthrough](docs/adding-roles.md) and [contribution checks](CONTRIBUTING.md).
+
+```sh
+python -m unittest discover -s tests -v
+```
+
+[MIT license](LICENSE). This repository contains a text-only framework. No artwork, music or voice assets are needed.

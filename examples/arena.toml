@@ -1,0 +1,13 @@
+# One OpenAI key, two player strategies. Names repeat across occupied seats.
+models = ["openai:gpt-5.4-mini"]
+judge = "openai:gpt-5.4"
+strategies = ["default", "evidence"]
+deck = ["wolf", "wolf", "seer", "witch", "villager", "villager"]
+
+[prompts]
+evidence = "Cite a specific public claim before accusing a seat. Revise when contradicted."
+
+[rules]
+win = 0
+sheriff = 0
+tie = 0

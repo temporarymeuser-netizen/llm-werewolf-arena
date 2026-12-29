@@ -1,0 +1,9 @@
+# Replace the names with locally installed, chat-capable models.
+models = ["ollama:llama3.2", "ollama:qwen3:8b"]
+judge = "ollama:qwen3:14b"
+
+[providers.ollama]
+base_url = "http://localhost:11434/v1"
+key_env = ""
+timeout = 180
+json_mode = true

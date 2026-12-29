@@ -1,0 +1,167 @@
+import argparse
+import json
+import secrets
+import sys
+from pathlib import Path
+from uuid import uuid4
+
+from .config import client_for, cycle, load
+from .engine.game import Game, Incomplete
+from .engine.visibility import visible
+from .evaluation.judge import evaluate
+from .evaluation.metrics import leaderboard
+from .evaluation.report import report_for, save
+from .players.agent import LLMAgentPlayer
+from .players.human import DemoPlayer, HumanPlayer
+from .roles.registry import preset
+
+
+def args_for(argv):
+    p = argparse.ArgumentParser(prog="werewolf-arena")
+    p.add_argument("--mode", choices=["arena", "mixed"], default="arena")
+    p.add_argument("--config", type=Path)
+    p.add_argument("--model", action="append", help="Repeat provider:model for a rotating lineup")
+    p.add_argument("--judge-model")
+    p.add_argument("--players", type=int, choices=range(6, 19))
+    p.add_argument("--games", type=int, default=1)
+    p.add_argument("--seed", type=int)
+    p.add_argument("--max-days", type=int, default=30)
+    p.add_argument("--out", type=Path, default=Path("reports"))
+    p.add_argument("--offline", action="store_true", help="Smoke test only, no LLM or judging")
+    p.add_argument("--rejudge", type=Path, help="Evaluate an existing completed report separately")
+    p.add_argument("--quiet", action="store_true")
+    args = p.parse_args(argv)
+    if min(args.games, args.max_days) < 1 or (args.offline and args.rejudge):
+        p.error("Positive games/days required. Rejudging requires a model.")
+    return args
+
+
+def observer(args):
+    def show(e):
+        if args.mode == "mixed":
+            if not visible(e, 1):
+                return
+        elif args.quiet:
+            return
+        if e["kind"] == "vote_truth":
+            return
+        body = {k: v for k, v in e.items() if k not in ("id", "readers", "kind", "day")}
+        label = "public" if e["readers"] == "public" else "private"
+        print(
+            f"Day {e['day']} | {label} | {e['kind']} {json.dumps(body, ensure_ascii=False)}",
+            flush=True,
+        )
+
+    return show
+
+
+def judge_spec(args, cfg, models):
+    explicit = args.judge_model or cfg.get("judge")
+    if explicit:
+        return explicit
+    used = {m.removeprefix("openai:") for m in models}
+    for m in ["gpt-5.4", "gpt-5.4-mini", "gpt-5-mini"]:
+        if m not in used:
+            return "openai:" + m
+    raise ValueError("Specify --judge-model explicitly")
+
+
+def play(args, cfg, seed, index):
+    deck = cfg.get("deck", preset(args.players or 6))
+    n = len(deck)
+    if not isinstance(deck, list) or (args.players and args.players != n):
+        raise ValueError("Deck must match seat count")
+    models = cycle(args.model or cfg.get("models", ["openai:gpt-5.4-mini"]), n, index)
+    strategies = cycle(cfg.get("strategies", ["default"]), n, index)
+    prompts = {"default": ""} | cfg.get("prompts", {})
+    players = []
+    for i, m in enumerate(models):
+        if i == 0 and args.mode == "mixed":
+            models[i] = "human"
+            players.append(HumanPlayer())
+        elif args.offline:
+            models[i] = "offline"
+            players.append(DemoPlayer())
+        else:
+            if strategies[i] not in prompts:
+                raise ValueError("Unknown strategy")
+            players.append(LLMAgentPlayer(client_for(m, cfg), prompts[strategies[i]]))
+    spec = judge_spec(args, cfg, models) if not args.offline else None
+    judge = client_for(spec, cfg) if spec else None
+    game = Game(deck, players, rules=cfg.get("rules"), observer=observer(args), seed=seed)
+    error = None
+    try:
+        game.play(args.max_days)
+    except Incomplete as exc:
+        error = str(exc)
+    report = report_for(game, seed, models, strategies)
+    report["mode"] = args.mode
+    report["judge"]["provider_model"] = spec
+    if report["status"] == "complete":
+        report["strategies"] = {key: prompts[key] for key in strategies if key in prompts}
+    if error and args.mode == "mixed":
+        error = "Game interrupted. Check player access and configuration."
+    if error:
+        report["error"] = error
+    return report, judge, spec
+
+
+def run(args):
+    cfg = load(args.config)
+    folder = args.out / uuid4().hex
+    seed = args.seed
+    reports = []
+    pending = False
+    for k in range(1 if args.rejudge else args.games):
+        if args.rejudge:
+            report = json.loads(args.rejudge.read_text(encoding="utf-8"))
+            if report["status"] != "complete":
+                raise ValueError("Only completed games can be judged")
+            spec = (
+                args.judge_model
+                or cfg.get("judge")
+                or report["judge"].get("provider_model")
+                or judge_spec(args, cfg, [r["model"] for r in report["seats"]])
+            )
+            judge = client_for(spec, cfg)
+        else:
+            # Revealing an earlier mixed game must not expose the next shuffle.
+            deal_seed = seed + k if seed is not None else secrets.randbits(128)
+            report, judge, spec = play(args, cfg, deal_seed, k)
+        path = folder / f"game-{k + 1:04d}.json"
+        if report["status"] == "incomplete" and args.mode == "mixed":
+            # A stopped game has no legitimate reveal.
+            report.update(events=[], seats=[])
+        save(path, report)
+        if report["status"] == "complete":
+            print(f"Winner: {report['winner']} | {path}", flush=True)
+            if judge:
+                print(f"Evaluating with {spec} ...", flush=True)
+            report["judge"] = evaluate(report, judge)
+            report["judge"]["provider_model"] = spec
+            save(path, report)
+        reports.append(report)
+        board = leaderboard(reports)
+        save(folder / "leaderboard.json", board)
+        print(f"Judge: {report['judge']['status']} | {folder / 'leaderboard.json'}")
+        for row in board["rows"]:
+            if row["group"] == "model":
+                print(f"{row['model']}  {row['wins']}/{row['seats']} ({row['win_rate']:.1%})")
+        if report.get("error"):
+            print(f"Incomplete: {report['error']} | {path}", file=sys.stderr)
+            return 2
+        if report["judge"]["status"] == "pending":
+            print(
+                f"Judge pending: {report['judge']['error']}. Retry --rejudge {path}",
+                file=sys.stderr,
+            )
+            pending = True
+    return 3 if pending else 0
+
+
+def main(argv=None):
+    try:
+        return run(args_for(argv))
+    except (OSError, ValueError, KeyError, IndexError, TypeError, AttributeError, EOFError) as exc:
+        print(f"Configuration or I/O error: {exc}", file=sys.stderr)
+        return 2

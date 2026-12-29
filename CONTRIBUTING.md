@@ -1,5 +1,7 @@
 # Contributing
 
+Read the [code of conduct](CODE_OF_CONDUCT.md) and browse [the roadmap](ROADMAP.md). Pick a [first issue](https://github.com/temporarymeuser-netizen/llm-werewolf-arena/issues?q=is%3Aopen+label%3A%22good+first+issue%22) or [propose a change](https://github.com/temporarymeuser-netizen/llm-werewolf-arena/issues/new/choose). Fork the repository, create a topic branch and open a pull request against main. Link the issue and include the tests you ran.
+
 Use Python 3.11 or newer. Install from the root and run the checks below. [GitHub Actions](.github/workflows/ci.yml) runs them on Ubuntu and Windows with Python 3.11 and 3.13 for pushes and pull requests.
 
 ```sh

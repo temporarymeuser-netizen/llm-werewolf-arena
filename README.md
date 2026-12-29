@@ -1,10 +1,23 @@
 # LLM Werewolf Arena
 
+[![Python CI](https://github.com/temporarymeuser-netizen/llm-werewolf-arena/actions/workflows/ci.yml/badge.svg)](https://github.com/temporarymeuser-netizen/llm-werewolf-arena/actions/workflows/ci.yml) · [Releases](https://github.com/temporarymeuser-netizen/llm-werewolf-arena/releases) · [Roadmap](ROADMAP.md) · [Experiment protocol](benchmarks/README.md)
+
 Run hidden-role experiments with language models from a Python terminal. Give each seat a model and a prompt strategy, watch the public debate, then compare decisions with the evidence each seat could see. The engine determines the winner. A separate model evaluates play after the game.
 
 Python 3.11+ • MIT • 6–18 seats • 28 roles • No runtime dependencies
 
 ## Quickstart
+
+Try the [v0.1.0 wheel](https://github.com/temporarymeuser-netizen/llm-werewolf-arena/releases/tag/v0.1.0) in a Python 3.11+ environment. From the folder containing the downloaded wheel, run
+
+```sh
+python -m pip install llm_werewolf_arena-0.1.0-py3-none-any.whl
+werewolf-arena --offline --games 2 --seed 42 --quiet
+```
+
+The two scripted games give four winning seats out of twelve. See [why that differs from a game win rate](benchmarks/README.md). To use the example configs or change the code, install from source instead.
+
+### Install from source
 
 From the project root, install into a virtual environment. These commands use PowerShell.
 

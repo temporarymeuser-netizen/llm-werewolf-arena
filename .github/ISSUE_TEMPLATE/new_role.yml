@@ -1,0 +1,25 @@
+name: New role
+description: Propose an original role and its game interactions.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: "Use synthetic examples. Never share keys or private transcripts. Report security concerns [privately](https://github.com/temporarymeuser-netizen/llm-werewolf-arena/security/advisories/new)."
+  - type: textarea
+    id: detail1
+    attributes:
+      label: "Role, faction and victory conditions"
+    validations:
+      required: true
+  - type: textarea
+    id: detail2
+    attributes:
+      label: "Timing, targets and interaction with existing abilities"
+    validations:
+      required: true
+  - type: textarea
+    id: detail3
+    attributes:
+      label: "Who sees each event and what tests should cover"
+    validations:
+      required: true

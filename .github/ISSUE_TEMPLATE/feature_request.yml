@@ -1,0 +1,25 @@
+name: Feature request
+description: Suggest an improvement to the CLI or evaluation workflow.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: "Use synthetic examples. Never share keys or private transcripts. Report security concerns [privately](https://github.com/temporarymeuser-netizen/llm-werewolf-arena/security/advisories/new)."
+  - type: textarea
+    id: detail1
+    attributes:
+      label: "Problem and affected users"
+    validations:
+      required: true
+  - type: textarea
+    id: detail2
+    attributes:
+      label: "Proposed behavior"
+    validations:
+      required: true
+  - type: textarea
+    id: detail3
+    attributes:
+      label: "How to verify the change"
+    validations:
+      required: true

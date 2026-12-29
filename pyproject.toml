@@ -21,7 +21,13 @@ Issues = "https://github.com/temporarymeuser-netizen/llm-werewolf-arena/issues"
 
 [tool.uv.build-backend]
 module-name = "werewolf_arena"
-source-include = ["tests/*.py", "examples/*.toml", "docs/*.md", "CONTRIBUTING.md", ".env.example", ".github/workflows/ci.yml", ".github/pull_request_template.md", ".gitignore"]
+source-include = [
+    "tests/*.py", "examples/*.toml", "docs/*.md", "benchmarks/README.md",
+    "CONTRIBUTING.md", "CHANGELOG.md", "CODE_OF_CONDUCT.md", "ROADMAP.md",
+    "SECURITY.md", "AGENTS.md", ".env.example", ".github/workflows/ci.yml",
+    ".github/pull_request_template.md", ".github/ISSUE_TEMPLATE/*.yml",
+    ".github/dependabot.yml", ".gitignore"
+]
 
 [tool.ruff]
 line-length = 100

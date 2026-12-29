@@ -1,0 +1,25 @@
+name: Bug report
+description: Report an unexpected result with a minimal reproduction.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: "Use synthetic examples. Never share keys or private transcripts. Report security concerns [privately](https://github.com/temporarymeuser-netizen/llm-werewolf-arena/security/advisories/new)."
+  - type: textarea
+    id: detail1
+    attributes:
+      label: "Version, Python and OS"
+    validations:
+      required: true
+  - type: textarea
+    id: detail2
+    attributes:
+      label: "Steps to reproduce with synthetic input"
+    validations:
+      required: true
+  - type: textarea
+    id: detail3
+    attributes:
+      label: "Expected and observed behavior"
+    validations:
+      required: true

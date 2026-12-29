@@ -1,0 +1,13 @@
+# Changelog
+
+## [0.1.0](https://github.com/temporarymeuser-netizen/llm-werewolf-arena/releases/tag/v0.1.0) — 2026-12-29
+
+First public release of the Python CLI for multi-agent hidden-role experiments.
+
+- Run 6–18 seats with 28 roles, including a six-seat default and a mixed human mode.
+- Use per-seat prompts and OpenAI-compatible Chat Completions with validated JSON decisions.
+- Record public events and private views separately. Save the result before post-game evaluation.
+- Compare outcomes by model, role, side and strategy. Retry a pending judge independently.
+- Exercise the CLI without credentials using scripted players and synthetic provider tests.
+
+The offline run checks the software. It does not measure language model performance. Remote models may differ in JSON support, cost and context limits.

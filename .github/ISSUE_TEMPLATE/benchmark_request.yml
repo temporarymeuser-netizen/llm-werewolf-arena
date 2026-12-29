@@ -1,0 +1,25 @@
+name: Benchmark proposal
+description: Design a reproducible experiment or evaluation metric.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: "Use synthetic examples. Never share keys or private transcripts. Report security concerns [privately](https://github.com/temporarymeuser-netizen/llm-werewolf-arena/security/advisories/new)."
+  - type: textarea
+    id: detail1
+    attributes:
+      label: "Research question and baseline"
+    validations:
+      required: true
+  - type: textarea
+    id: detail2
+    attributes:
+      label: "Models, prompts, seeds and seat allocation"
+    validations:
+      required: true
+  - type: textarea
+    id: detail3
+    attributes:
+      label: "Metric, denominator, missing values and budget"
+    validations:
+      required: true

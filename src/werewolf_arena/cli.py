@@ -8,8 +8,10 @@ from uuid import uuid4
 from .config import client_for, cycle, load
 from .engine.game import Game, Incomplete
 from .engine.visibility import visible
+from .evaluation.cost import estimate
 from .evaluation.judge import evaluate
 from .evaluation.metrics import leaderboard
+from .evaluation.paired import pair_summary
 from .evaluation.public import public_summary
 from .evaluation.report import report_for, save
 from .players.agent import LLMAgentPlayer
@@ -24,7 +26,13 @@ def args_for(argv):
     p.add_argument("--model", action="append", help="Repeat provider:model for a rotating lineup")
     p.add_argument("--judge-model")
     p.add_argument("--players", type=int, choices=range(6, 19))
-    p.add_argument("--games", type=int, default=1)
+    size = p.add_mutually_exclusive_group()
+    size.add_argument("--games", type=int, default=1)
+    size.add_argument("--pairs", type=int, help="Two arena games per deal, swapping strategies")
+    p.add_argument(
+        "--estimate-cost", type=Path, metavar="RUN_DIR", help="Read existing reports locally"
+    )
+    p.add_argument("--prices", type=Path, help="Local TOML rates in USD per million tokens")
     p.add_argument("--seed", type=int)
     p.add_argument("--max-days", type=int, default=30)
     p.add_argument("--out", type=Path, default=Path("reports"))
@@ -38,6 +46,20 @@ def args_for(argv):
         help="Print aggregate JSON for one existing run without contacting providers",
     )
     args = p.parse_args(argv)
+    if bool(args.prices) != bool(args.estimate_cost):
+        p.error("Use --estimate-cost RUN_DIR with --prices FILE")
+    if args.estimate_cost and (args.public_summary or args.rejudge):
+        p.error("Cost estimation cannot be combined with another report operation")
+    if args.pairs is not None:
+        if (
+            args.pairs < 1
+            or args.mode != "arena"
+            or args.rejudge
+            or args.public_summary
+            or args.estimate_cost
+        ):
+            p.error("--pairs requires a positive count and arena play")
+        args.games = 2 * args.pairs
     if args.public_summary and (args.rejudge or args.config or args.model or args.judge_model):
         p.error("Use --public-summary on its own")
     if min(args.games, args.max_days) < 1 or (args.offline and args.rejudge):
@@ -80,8 +102,17 @@ def play(args, cfg, seed, index):
     n = len(deck)
     if not isinstance(deck, list) or (args.players and args.players != n):
         raise ValueError("Deck must match seat count")
-    models = cycle(args.model or cfg.get("models", ["openai:gpt-5.4-mini"]), n, index)
-    strategies = cycle(cfg.get("strategies", ["default"]), n, index)
+    models = cycle(
+        args.model or cfg.get("models", ["openai:gpt-5.4-mini"]),
+        n,
+        index // 2 if args.pairs else index,
+    )
+    names = cfg.get("strategies", ["default"])
+    if args.pairs and args.offline:
+        names = ["first", "last"]
+    strategies = cycle(names, n, index)
+    if args.pairs and (len(names) != 2 or names[0] == names[1]):
+        raise ValueError("Paired play needs two distinct strategy names")
     prompts = {"default": ""} | cfg.get("prompts", {})
     players = []
     for i, m in enumerate(models):
@@ -90,7 +121,7 @@ def play(args, cfg, seed, index):
             players.append(HumanPlayer())
         elif args.offline:
             models[i] = "offline"
-            players.append(DemoPlayer())
+            players.append(DemoPlayer(reverse=bool(args.pairs) and strategies[i] == "last"))
         else:
             if strategies[i] not in prompts:
                 raise ValueError("Unknown strategy")
@@ -105,6 +136,8 @@ def play(args, cfg, seed, index):
         error = str(exc)
     report = report_for(game, seed, models, strategies)
     report["mode"] = args.mode
+    if args.pairs:
+        report["pair"] = {"id": index // 2 + 1, "leg": index % 2 + 1, "assignment": strategies}
     report["judge"]["provider_model"] = spec
     if report["status"] == "complete":
         report["strategies"] = {key: prompts[key] for key in strategies if key in prompts}
@@ -116,6 +149,9 @@ def play(args, cfg, seed, index):
 
 
 def run(args):
+    if args.estimate_cost:
+        print(json.dumps(estimate(args.estimate_cost, args.prices), indent=2))
+        return 0
     if args.public_summary:
         print(json.dumps(public_summary(args.public_summary), indent=2))
         return 0
@@ -136,9 +172,14 @@ def run(args):
                 or judge_spec(args, cfg, [r["model"] for r in report["seats"]])
             )
             judge = client_for(spec, cfg)
+            report["rejudged"] = True
         else:
             # Revealing an earlier mixed game must not expose the next shuffle.
-            deal_seed = seed + k if seed is not None else secrets.randbits(128)
+            if args.pairs and k % 2:
+                deal_seed = reports[-1]["seed"]
+            else:
+                offset = k // 2 if args.pairs else k
+                deal_seed = seed + offset if seed is not None else secrets.randbits(128)
             report, judge, spec = play(args, cfg, deal_seed, k)
         path = folder / f"game-{k + 1:04d}.json"
         if report["status"] == "incomplete" and args.mode == "mixed":
@@ -154,6 +195,10 @@ def run(args):
             save(path, report)
         reports.append(report)
         board = leaderboard(reports)
+        if args.pairs:
+            board["paired"] = pair_summary(reports)
+            if k % 2 or report["status"] != "complete":
+                print("Paired:", json.dumps(board["paired"]))
         save(folder / "leaderboard.json", board)
         print(f"Judge: {report['judge']['status']} | {folder / 'leaderboard.json'}")
         for row in board["rows"]:

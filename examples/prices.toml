@@ -1,0 +1,8 @@
+# Fictional USD per million tokens for testing only. Replace both IDs and rates.
+["example:player"]
+input = 1.50
+output = 6
+
+["example:judge"]
+input = 2
+output = 8

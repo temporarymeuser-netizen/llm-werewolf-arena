@@ -10,6 +10,7 @@ from .engine.game import Game, Incomplete
 from .engine.visibility import visible
 from .evaluation.judge import evaluate
 from .evaluation.metrics import leaderboard
+from .evaluation.public import public_summary
 from .evaluation.report import report_for, save
 from .players.agent import LLMAgentPlayer
 from .players.human import DemoPlayer, HumanPlayer
@@ -30,7 +31,15 @@ def args_for(argv):
     p.add_argument("--offline", action="store_true", help="Smoke test only, no LLM or judging")
     p.add_argument("--rejudge", type=Path, help="Evaluate an existing completed report separately")
     p.add_argument("--quiet", action="store_true")
+    p.add_argument(
+        "--public-summary",
+        type=Path,
+        metavar="RUN_DIR",
+        help="Print aggregate JSON for one existing run without contacting providers",
+    )
     args = p.parse_args(argv)
+    if args.public_summary and (args.rejudge or args.config or args.model or args.judge_model):
+        p.error("Use --public-summary on its own")
     if min(args.games, args.max_days) < 1 or (args.offline and args.rejudge):
         p.error("Positive games/days required. Rejudging requires a model.")
     return args
@@ -107,6 +116,9 @@ def play(args, cfg, seed, index):
 
 
 def run(args):
+    if args.public_summary:
+        print(json.dumps(public_summary(args.public_summary), indent=2))
+        return 0
     cfg = load(args.config)
     folder = args.out / uuid4().hex
     seed = args.seed

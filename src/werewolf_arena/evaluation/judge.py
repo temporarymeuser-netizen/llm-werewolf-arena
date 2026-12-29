@@ -77,7 +77,7 @@ def validate(obj, events, count):
     return rows
 
 
-def evaluate(report, client):
+def evaluate(report, client, *, reverse=False):
     if client is None:
         return {"status": "offline", "seats": []}
     events = report["events"]
@@ -87,6 +87,8 @@ def evaluate(report, client):
         "winner": report["winner"],
         "roles": [{k: r[k] for k in ("seat", "initial", "role", "side")} for r in report["seats"]],
     }
+    if reverse:
+        data["roles"].reverse()
     result = {"model": client.model, "calls": client.calls, "seats": []}
     try:
         result["seats"] = client.request(

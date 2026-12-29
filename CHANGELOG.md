@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Compare two judges under original and reversed role ordering with `--audit-judges`.
+- Plot seat outcomes with `--chart` and run a no-install synthetic control with `python examples/demo.py`.
+
 - Swap strategies across matched deals with `--pairs` and reproduce the offline control.
 - Estimate recorded player and judge costs locally with a user-supplied price table.
 - Add a Traditional Chinese six-seat guide and an experiment feedback form.

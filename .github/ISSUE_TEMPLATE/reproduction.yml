@@ -14,6 +14,16 @@ body:
     validations:
       required: true
   - type: dropdown
+    id: control
+    attributes:
+      label: Which control did you run?
+      options:
+        - One-command demo with synthetic judges
+        - Paired offline CLI
+        - Other offline configuration
+    validations:
+      required: true
+  - type: dropdown
     id: result
     attributes:
       label: Outcome of the three-pair offline control

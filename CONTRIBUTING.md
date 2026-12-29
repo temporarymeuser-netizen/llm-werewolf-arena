@@ -6,8 +6,9 @@ Use Python 3.11 or newer. Install from the root and run the checks below. [GitHu
 
 ```sh
 python -m pip install . ruff==0.17.8
-ruff check src tests
-ruff format --check src tests
+ruff check src tests examples/demo.py
+ruff format --check src tests examples/demo.py
+python examples/demo.py
 python -m unittest discover -s tests -v
 werewolf-arena --offline --seed 42 --games 2 --quiet
 ```

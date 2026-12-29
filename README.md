@@ -1,5 +1,7 @@
 # LLM Werewolf Arena
 
+[繁體中文六人局教學](docs/quickstart.zh-TW.md) · [Reproduce the paired benchmark](benchmarks/README.md#paired-control)
+
 [![Python CI](https://github.com/temporarymeuser-netizen/llm-werewolf-arena/actions/workflows/ci.yml/badge.svg)](https://github.com/temporarymeuser-netizen/llm-werewolf-arena/actions/workflows/ci.yml) · [Releases](https://github.com/temporarymeuser-netizen/llm-werewolf-arena/releases) · [Roadmap](ROADMAP.md) · [Experiment protocol](benchmarks/README.md)
 
 Run hidden-role experiments with language models from a Python terminal. Give each seat a model and a prompt strategy, watch the public debate, then compare decisions with the evidence each seat could see. The engine determines the winner. A separate model evaluates play after the game.
@@ -58,6 +60,8 @@ werewolf-arena --config examples/local.toml
 - **Configuration** uses TOML. CLI model flags override the corresponding file settings. Provider entries require a trusted `base_url` and `key_env` containing a variable name. Set `json_mode = false` for endpoints without JSON mode. The same strict parser still validates each reply. Only use configurations you trust, since they select where credentials and game data go.
 
 ## Read an experiment
+
+From a current source install, run `werewolf-arena --offline --pairs 3 --seed 42 --quiet` for a six-game control. Compare the final paired counts with the [reference JSON](benchmarks/paired-control.json). See the [experiment protocol](benchmarks/README.md) for paired prompts, local cost estimates and sharing feedback.
 
 Each invocation creates a unique directory under `reports/` or `--out PATH`. Every completed game is saved before the judge request. The judge receives the transcript including private actions, roles, summaries and human text. Model labels and strategy names are withheld, but players may identify themselves in speech. Keep reports private unless deliberately redacted.
 

@@ -17,13 +17,18 @@ class HumanPlayer(TurnPlayer):
 class DemoPlayer(TurnPlayer):
     """Offline plumbing check, no model or privileged engine access."""
 
+    def __init__(self, *, reverse=False):
+        self.reverse = reverse
+
     def decide(self, view):
         actions = view["actions"]
         phase = view["phase"]
         if phase in ("pack_chat", "speak", "free", "summary", "campaign", "defense", "last"):
             return Decision("speak", "Offline sample", "I will compare the votes.")
         if phase.startswith(("attack", "exile")):
-            for a in actions:
+            reverse = self.reverse and not phase.endswith("_runoff")
+            for a in reversed(actions) if reverse else actions:
                 if a.isdigit() and int(a) not in view["pack"]:
-                    return Decision(a, "First eligible seat outside known pack.")
+                    order = "Last" if reverse else "First"
+                    return Decision(a, f"{order} eligible seat outside known pack.")
         return Decision("pass" if "pass" in actions else actions[0], "Offline default")

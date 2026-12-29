@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Swap strategies across matched deals with `--pairs` and reproduce the offline control.
+- Estimate recorded player and judge costs locally with a user-supplied price table.
+- Add a Traditional Chinese six-seat guide and an experiment feedback form.
+
 - Export game and seat counts by final faction with `--public-summary RUN_DIR`.
 - Test isolation of nested vote histories and legal choices across player views.
 

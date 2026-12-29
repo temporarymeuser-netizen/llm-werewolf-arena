@@ -1,0 +1,32 @@
+name: Offline benchmark feedback
+description: Share a real reproduction or a problem running the paired control.
+title: "[Reproduction] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Run the [offline control](https://github.com/temporarymeuser-netizen/llm-werewolf-arena/blob/main/benchmarks/README.md) first.
+        This issue is public. Omit raw reports, paths, credentials, private messages and provider data.
+  - type: input
+    id: environment
+    attributes:
+      label: Commit or version, Python version and operating system
+    validations:
+      required: true
+  - type: dropdown
+    id: result
+    attributes:
+      label: Outcome of the three-pair offline control
+      options:
+        - Matched the published counts
+        - Different counts
+        - Could not complete the run
+    validations:
+      required: true
+  - type: textarea
+    id: observations
+    attributes:
+      label: What did you observe and what could be improved?
+      description: Include only aggregate counts or a sanitized error and steps to reproduce.
+    validations:
+      required: true

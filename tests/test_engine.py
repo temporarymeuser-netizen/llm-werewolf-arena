@@ -1,6 +1,7 @@
 import unittest
 
 from werewolf_arena.engine.game import Game
+from werewolf_arena.engine.visibility import view
 from werewolf_arena.players.base import Decision, TurnPlayer
 from werewolf_arena.roles.registry import ROLES, preset
 
@@ -30,6 +31,20 @@ def game(script, deck=None, **rules):
 
 
 class EngineTest(unittest.TestCase):
+    def test_nested_history_and_legal_actions_are_isolated(self):
+        g = game({})
+        g.events.append({"kind": "ballot", "readers": "public", "votes": {"1": [3, 4]}})
+        actions = ["3", "4", "pass"]
+        first = view(g, 5, "exile", actions)
+        other = view(g, 6, "exile", actions)
+        first["history"][0]["votes"]["1"].clear()
+        first["actions"].append("illegal")
+        self.assertEqual(g.events[0]["votes"], {"1": [3, 4]})
+        self.assertEqual(actions, ["3", "4", "pass"])
+        for snapshot in (other, view(g, 5, "exile", actions)):
+            self.assertEqual(snapshot["history"][0]["votes"], {"1": [3, 4]})
+            self.assertEqual(snapshot["actions"], actions)
+
     def test_two_nights(self):
         g = game(
             {

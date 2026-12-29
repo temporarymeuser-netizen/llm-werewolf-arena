@@ -74,6 +74,20 @@ Exit code 2 indicates configuration, I/O or incomplete play. A failed judge leav
 werewolf-arena --rejudge reports/RUN_ID/game-0001.json --judge-model openai:gpt-5.4
 ```
 
+### Share counts without a transcript
+
+Install the current source with `python -m pip install .` from the repository root. The v0.1.0 wheel predates this command. Replace RUN_ID with the directory name printed by the CLI.
+
+```sh
+werewolf-arena --public-summary reports/RUN_ID
+```
+
+This reads one run locally, without a model or API key. Review the output before redirecting it to a new file outside the run directory. Share only that file. Keep stderr, game files and leaderboard private.
+
+For the two offline games with seed 42, the wolves win both games. The same script plays both sides, so it wins 4 of 4 wolf seats and 0 of 8 good seats. The combined 4/12 measures seat outcomes across both teams. These observations come from just two games.
+
+The [summary format and disclosure risks](docs/architecture.md#public-summary) explain why small runs can still identify outcomes.
+
 ## Architecture
 
 ```mermaid

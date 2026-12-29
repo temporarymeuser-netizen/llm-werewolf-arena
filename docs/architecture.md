@@ -36,6 +36,15 @@ Use integer values under `[rules]`. Presets enable edge victory from 9 seats and
 
 `extra` holds two thief role IDs. The role registry is the canonical list of valid IDs. Validate custom decks for every permissible thief choice.
 
+## Public summary
+
+`--public-summary RUN_DIR` reads schema 1 `game-*.json` files directly under one directory. Use a single experiment. Each matching file counts once, including any duplicate copies. Never combine offline and model runs. The command writes one `public-summary-v1` JSON object to stdout. Empty directories and unsupported outcomes fail with exit code 2.
+
+- Completed games count once, including draws, regardless of judge status. Incomplete games contribute only to `incomplete_games`.
+- Each final side has a game win count including human participation. Seat counts and wins exclude humans. A draw contributes seats but no wins. The seat win rate is null when no eligible seats exist. Sides with no eligible seats and no wins are omitted.
+- Only fixed faction labels and computed numbers are exported. Model names, identifiers, prompts, events, roles, seed and judge details stay local. The original files remain unchanged.
+- This is data minimization, not anonymization. Small samples, rare factions and differences between overlapping exports may reveal individual outcomes. Review for inference risks and get permission before sharing sensitive results. Use trusted local reports. Error messages on stderr can include local paths.
+
 ## Measurement
 
 - Each completed seat contributes one observation to model, terminal side, terminal role and strategy groups. Wins divide by completed seats, including draws in the denominator. Human results remain in the report and are excluded from model groups.

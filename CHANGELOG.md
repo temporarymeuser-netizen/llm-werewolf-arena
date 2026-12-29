@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Export game and seat counts by final faction with `--public-summary RUN_DIR`.
+- Test isolation of nested vote histories and legal choices across player views.
+
 ## [0.1.0](https://github.com/temporarymeuser-netizen/llm-werewolf-arena/releases/tag/v0.1.0) — 2026-12-29
 
 First public release of the Python CLI for multi-agent hidden-role experiments.

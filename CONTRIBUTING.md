@@ -1,6 +1,6 @@
 # Contributing
 
-Use Python 3.11 or newer. Install from the root and run the checks below. The [GitHub Actions template](docs/ci.yml) is inactive. Maintainers can enable it by moving it to `.github/workflows/ci.yml` with workflow write permission.
+Use Python 3.11 or newer. Install from the root and run the checks below. [GitHub Actions](.github/workflows/ci.yml) runs them on Ubuntu and Windows with Python 3.11 and 3.13 for pushes and pull requests.
 
 ```sh
 python -m pip install . ruff==0.17.8

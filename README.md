@@ -30,6 +30,8 @@ Both scripts play both factions. The wolves win every game in this control. The 
 
 ## Quickstart
 
+Already have a run directory? Try `werewolf-arena --offline --repeatability reports/RUN_ID` from a current source install. [Compare ordinary scoring variation with changes after reversing seat order](docs/judge-audit.md#repeatability-across-deals).
+
 Try the [v0.1.0 wheel](https://github.com/temporarymeuser-netizen/llm-werewolf-arena/releases/tag/v0.1.0) in a Python 3.11+ environment. From the folder containing the downloaded wheel, run
 
 ```sh

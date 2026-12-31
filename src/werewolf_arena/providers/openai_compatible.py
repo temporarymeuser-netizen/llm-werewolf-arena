@@ -23,6 +23,9 @@ def unique_keys(pairs):
     return data
 
 
+MAX_ATTEMPTS = 3
+
+
 class Client:
     def __init__(self, model, base_url, key_env, timeout=90, json_mode=True):
         url = urlsplit(base_url)
@@ -62,7 +65,7 @@ class Client:
         if self.key:
             headers["Authorization"] = "Bearer " + self.key
         req = Request(self.endpoint, json.dumps(body).encode(), headers)
-        for attempt in range(3):
+        for attempt in range(MAX_ATTEMPTS):
             start = time.monotonic()
             stats = {"status": "invalid", "tokens": None}
             try:
@@ -94,7 +97,7 @@ class Client:
             finally:
                 stats["ms"] = round((time.monotonic() - start) * 1000, 1)
                 self.calls.append(stats)
-            if attempt < 2:
+            if attempt + 1 < MAX_ATTEMPTS:
                 time.sleep(0.5 * 2**attempt)
         raise Incomplete(
             f"{self.model}: {stats['status']}. Check access, endpoint and JSON support."

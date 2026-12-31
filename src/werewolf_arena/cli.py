@@ -16,6 +16,7 @@ from .evaluation.metrics import leaderboard
 from .evaluation.paired import pair_summary
 from .evaluation.public import public_summary
 from .evaluation.report import report_for, save
+from .evaluation.study import study, study_chart
 from .players.agent import LLMAgentPlayer
 from .players.human import DemoPlayer, HumanPlayer
 from .roles.registry import preset
@@ -43,6 +44,17 @@ def args_for(argv):
     )
     p.add_argument("--chart", type=Path, metavar="RUN_DIR", help="Plot aggregate seat wins locally")
     p.add_argument(
+        "--repeatability",
+        type=Path,
+        metavar="RUN_DIR",
+        help="Repeat each judge/order twice per game",
+    )
+    p.add_argument(
+        "--max-judge-attempts",
+        type=int,
+        help="Required live study request ceiling including retries",
+    )
+    p.add_argument(
         "--audit-judges", type=Path, metavar="GAME", help="Compare two judges in both seat orders"
     )
     p.add_argument(
@@ -63,6 +75,7 @@ def args_for(argv):
             for x in (
                 args.chart,
                 args.audit_judges,
+                args.repeatability,
                 args.rejudge,
                 args.public_summary,
                 args.estimate_cost,
@@ -72,11 +85,13 @@ def args_for(argv):
         > 1
     ):
         p.error("Select one experiment or report operation")
-    if args.judges and (not args.audit_judges or args.offline):
-        p.error("--judges is only for live --audit-judges")
-    if args.audit_judges:
+    if args.max_judge_attempts is not None and (not args.repeatability or args.offline):
+        p.error("--max-judge-attempts only applies to live --repeatability")
+    if args.judges and (not (args.audit_judges or args.repeatability) or args.offline):
+        p.error("--judges is only for live audits and repeatability studies")
+    if args.audit_judges or args.repeatability:
         if args.mode != "arena" or args.model or args.judge_model or args.games != 1:
-            p.error("Audit one report using --offline or --judges A B")
+            p.error("Use --offline or --judges A B without gameplay options")
         if not args.offline and (
             not args.judges or len({s.removeprefix("openai:") for s in args.judges}) != 2
         ):
@@ -176,6 +191,13 @@ def play(args, cfg, seed, index):
 
 
 def run(args):
+    if args.repeatability:
+        path = args.out / uuid4().hex / "study.json"
+        result = study(args.repeatability, args.judges, load(args.config), args.max_judge_attempts)
+        save(path, result)
+        print(study_chart(result))
+        print(f"Private study: {path}")
+        return 0 if result["complete"] else 3
     if args.chart:
         print(faction_chart(public_summary(args.chart)))
         return 0

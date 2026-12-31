@@ -36,7 +36,17 @@ python3 -m venv .venv
 
 檢查第二次執行的 `leaderboard.json` 中的 `paired` 欄位，與[公開基準](../benchmarks/paired-control.json)比對。若發現差異，請使用[實驗回饋表](https://github.com/temporarymeuser-netizen/llm-werewolf-arena/issues/new?template=reproduction.yml)。請勿上傳完整戰報、私訊、提示詞或憑證。
 
-## 選用付費模型
+## 離線比較裁判重評結果
+
+若只想比較同一位裁判重評時的波動，請先用上方配對實驗產生的目錄執行以下離線指令。這個步驟不會呼叫付費模型。
+
+```powershell
+.\.venv\Scripts\python.exe -m werewolf_arena --offline --repeatability reports/RUN_ID
+```
+
+每個裁判以原始和反轉順序各評兩次。same 是同序重評的平均絕對分差，cross 是跨順序的平均絕對分差，gap 為兩者之差（cross 減 same）。相同種子的對局會先合併，只有一個有效種子時，標準誤顯示 n/a。請勿分享含裁判文字的 study.json。詳見[研究方法](judge-audit.md#repeatability-across-deals)。
+
+## 設定金鑰並開始付費測試
 
 先確認你有權使用範例中的玩家和裁判模型，並確認費率。每位玩家依自己的可見資訊做多次決策。裁判在結束後另行接收完整事件，包含私密行動與真人文字。兩者都可能計費。請先取得參與者同意。
 

@@ -8,6 +8,6 @@ Run the [paired control](benchmarks/README.md#paired-control) on your platform o
 
 ## Experimental design
 
-- [Reproduce the judge control](docs/judge-audit.md) and propose a repeatability study with same-order replicates and uncertainty by game.
+- [Reproduce the repeatability study](docs/judge-audit.md#repeatability-across-deals) and test whether counterbalancing the order of requests changes the measured gap.
 
 Read the [experiment protocol](benchmarks/README.md) before proposing a comparison. New roles and experiments are welcome via [issue forms](https://github.com/temporarymeuser-netizen/llm-werewolf-arena/issues/new/choose).

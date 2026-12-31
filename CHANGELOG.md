@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Compare same-order and reversed-order judge variation with `--repeatability`. Report matched seats, missing ratings and standard errors across distinct deal seeds.
+
 - Compare two judges under original and reversed role ordering with `--audit-judges`.
 - Plot seat outcomes with `--chart` and run a no-install synthetic control with `python examples/demo.py`.
 

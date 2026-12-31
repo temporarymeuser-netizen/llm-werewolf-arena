@@ -27,6 +27,32 @@ werewolf-arena --audit-judges reports/RUN_ID/game-0001.json --offline
 
 The faction chart uses the [public summary](architecture.md#public-summary) and shows exact seat counts beside rounded bars. It excludes humans and incomplete games. The audit reads one completed schema 1 report. It saves a separate private audit.json under a new output directory. Keep it with the original game so that event citations remain traceable. The source report and its original judge result remain unchanged.
 
+## Repeatability across deals
+
+How much do scores change when you ask the same judge twice without changing the input? Compare this baseline with the difference after reversing the role list.
+
+```sh
+werewolf-arena --offline --pairs 3 --seed 42 --quiet
+werewolf-arena --offline --repeatability reports/RUN_ID
+```
+
+Use the directory printed by the first command. The offline control produces three distinct deal seeds across six games. Both synthetic judges give identical scores on repeated inputs. For persuasion the mean same-order difference is 0, the cross-order difference is 1.667 and the gap is 1.667 points. Deception has no ratings. The deterministic example tests the measurement procedure only.
+
+1. Each completed game receives two four-pass audits. For each judge, dimension and seat, keep the observation only if both original-order and both reversed-order scores are present. A pending pass removes that judge's affected observations. Missing counts include all excluded seats in completed games.
+2. Compute the mean of the two absolute within-order differences (same) and the mean of the four absolute cross-order differences (cross). The gap equals cross minus same. It can be negative.
+3. Average eligible seats within each game, then eligible games within a seed. Weight distinct seeds equally. This keeps paired deals together. Completed games with no matched seats for a dimension do not enter that estimate. Incomplete games count separately as skipped. Use one homogeneous run and avoid duplicate files.
+4. Gap SE is the sample standard deviation of seed-level gaps divided by the square root of the number of contributing seeds. It is unavailable below two seeds. The estimate assumes independent deals and is unstable for small samples. Fixed request order, provider drift and caching can also influence results. A positive gap alone cannot identify systematic bias.
+
+For a live study, supply two distinct models and a request ceiling. For example, a directory containing exactly two completed games requires a ceiling of at least 48.
+
+```sh
+werewolf-arena --repeatability reports/RUN_ID --judges provider:model-a provider:model-b --config experiment.local.toml --max-judge-attempts 48
+```
+
+Review every input and obtain consent before sending private events to both providers. Each completed game requires eight evaluations with up to three attempts each. The command rejects insufficient ceilings before starting. This limits attempts, not spending. Prices and token usage may differ per call.
+
+The private study.json file uses schema judge-study-v1. It includes both audits for each game, source filenames, seeds, evidence, judge text, request usage, per-game metrics and aggregate estimates. Exit 3 indicates pending passes. Keep source reports and study files private. The existing cost command only reads game files.
+
 ## Optional live experiment
 
 Only proceed with permission to send the complete event history, including private messages and human text, to both providers. Review costs and endpoints. Use two distinct provider:model IDs you can access in place of the placeholders.

@@ -68,9 +68,20 @@ def compare(left, right, seats):
     return result
 
 
-def audit(report, judges, config):
+def validate_game(report):
     if report.get("schema") != 1 or report.get("status") != "complete" or not report["events"]:
         raise ValueError("Expected a completed schema 1 game with evidence")
+    if (
+        not isinstance(report.get("rules"), dict)
+        or report.get("winner") not in ("good", "wolves", "lovers", "bomb", "draw")
+        or not isinstance(report.get("seats"), list)
+        or not isinstance(report["events"], list)
+        or any(
+            not all(isinstance(row.get(k), str) for k in ("initial", "role", "side"))
+            for row in report["seats"]
+        )
+    ):
+        raise ValueError("Invalid report fields for judge evaluation")
     seats = [row["seat"] for row in report["seats"]]
     ids = [event["id"] for event in report["events"]]
     if (
@@ -80,6 +91,11 @@ def audit(report, judges, config):
         or len(set(ids)) != len(ids)
     ):
         raise ValueError("Invalid seat or event IDs")
+    return seats
+
+
+def audit(report, judges, config):
+    seats = validate_game(report)
     # Resolve all clients before sending anything. Each pass owns its usage log.
     names = judges or ["fixture-a", "fixture-b"]
     clients = {

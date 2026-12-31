@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LLM Werewolf Arena · Multi-agent benchmark & game replay</title>
+<meta name="description" content="Explore six scripted Werewolf games, replay votes and compare strategies. An open-source Python benchmark for language model agents. No API key needed for the demo.">
+<link rel="canonical" href="https://temporarymeuser-netizen.github.io/llm-werewolf-arena/">
+<meta property="og:title" content="LLM Werewolf Arena"><meta property="og:description" content="Compare strategies and replay the votes in six hidden-role games.">
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css"><script src="app.js" defer></script>
+</head>
+<body id="home">
+<header><div class="wrap row"><a href="#home" class="brand"><img src="mark.svg" width="36" height="36" alt="">Werewolf Arena</a>
+<nav><a href="#benchmark" data-zh="評測">Benchmarks</a><a href="#replay" data-zh="對局回放">Replay</a><a href="#start" data-zh="快速開始">Quickstart</a></nav>
+<div class="row tools"><button id="language" lang="zh-Hant">繁中</button><a class="button small" href="https://github.com/temporarymeuser-netizen/llm-werewolf-arena"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .8a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.2.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.5-1.4-1.3-1.8-1.3-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.4 1 .1-.7.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.3-3.2-.2-.3-.6-1.6.1-3.2 0 0 1-.3 3.3 1.2a12 12 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.7 1.6.3 2.9.1 3.2.8.8 1.3 1.9 1.3 3.2 0 4.6-2.8 5.6-5.5 5.9.5.4.8 1.1.8 2.2v3.3c0 .4.2.7.8.6A11.5 11.5 0 0 0 12 .8Z"/></svg>GitHub <span aria-hidden="true">↗</span></a></div></div></header>
+<main>
+<div class="hero"><div class="wrap">
+<div class="eyebrow"><i></i><span data-zh="開源多代理評測框架">Open-source multi-agent benchmark</span></div>
+<h1>LLM Werewolf<br><em>Arena</em></h1>
+<p data-zh="用狼人殺評估 AI 代理的推理、欺騙與合作能力。從這六局腳本對戰開始，逐票觀察戰局。">Test how AI agents reason, bluff and cooperate in a game of Werewolf. Explore six scripted games, vote by vote.</p>
+<div class="row actions"><a class="button primary" href="#replay"><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M5 2.8Q5 1 7 2L18 9Q19 10 18 11L7 18Q5 19 5 17Z"/></svg><span data-zh="體驗回放">Try the demo</span></a>
+<a class="button secondary" href="#start"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m3 4 6 6-6 6M10 16h8"/></svg><span data-zh="快速開始">Quickstart</span></a></div>
+<small data-zh="免 API Key · 無需安裝 · MIT 授權">No API key · No installation · MIT license</small>
+</div></div>
+<div class="wrap" id="content">
+<noscript>Enable JavaScript for charts and game playback. The Python quickstart below also works offline.</noscript>
+<p id="error" role="alert" hidden></p>
+<section id="benchmark">
+<div class="row heading"><h2 data-zh="評測儀表板">Benchmark dashboard</h2>
+<div class="row filters"><select id="seed" aria-label="Deal seed"></select><a href="games.json" class="button export" download="werewolf-demo.json"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M10 2v10m-4-4 4 4 4-4M3 13v4h14v-4"/></svg><span data-zh="下載全部 JSON">Download JSON</span></a></div></div>
+<p class="note" data-zh="離線腳本基準 · 數據來自固定策略，未使用語言模型。">Offline baseline · Deterministic scripts only. No language models were scored.</p>
+<div class="stats" id="stats" aria-live="polite"></div>
+<div class="grid"><article><div class="row heading"><h3 data-zh="策略比較">Strategy comparison</h3><select id="metric" aria-label="Metric"></select></div><div id="bars" aria-live="polite"></div></article>
+<article><div class="row heading"><h3 data-zh="陣營勝場">Faction wins</h3><span class="hint" data-zh="依對局計算">BY GAME</span></div><div id="donut"></div></article></div>
+<details><summary data-zh="這些數字如何計算？">How are these numbers calculated?</summary>
+<p data-zh="每個種子使用同一副牌打兩局，第二局對調兩種策略。First 和 Last 在襲擊和放逐投票時，分別選第一個或最後一個已知狼隊以外的合法目標。決選時都選第一個。每個腳本都會玩到雙方陣營。席位勝率計算勝出的席位比例，同局的席位結果並不獨立。">Each seed yields two games with the same deal and swapped strategies. First and Last choose the first or last eligible target outside the known pack for attacks and exile. Both choose first in runoffs. Each script plays both factions. Seat win rate counts winning seats. Seats in a game share an outcome.</p>
+<p data-zh="投票準確率只計算好人陣營投給狼人的有效放逐票，包含決選，略過棄票。存活天數計至出局日或最後一天。">Vote accuracy measures how often good-side exile votes target wolves. It includes runoffs and excludes abstentions. Survival counts through elimination or the final day.</p></details>
+</section>
+<section id="replay"><div class="row heading"><h2 data-zh="對局回放">Game replay</h2><select id="game" aria-label="Replay game"></select></div>
+<p class="note" data-zh="根據公開投票猜狼人。點選一個席位，再揭曉答案。回放使用預錄的腳本對戰，猜測不會改變結果。">Read the public votes. Pick a suspected wolf, then reveal the roles. Your guess won’t change this recorded game.</p>
+<div class="board"><div class="row heading"><span id="phase"></span><span id="step"></span></div>
+<div id="seats"></div><div id="event" aria-live="polite"></div>
+<input type="range" id="timeline" min="0" value="0" aria-label="Replay step">
+<div class="row heading controls"><div class="row"><button id="prev" aria-label="Previous">←</button><button id="play"></button><button id="next" aria-label="Next">→</button></div>
+<button id="reveal"></button></div><div id="answer" aria-live="polite"></div></div></section>
+<section id="start"><h2 data-zh="在本機重現實驗">Run it locally</h2>
+<p data-zh="需要 Python 3.11 以上與 Git。以下示範不需安裝套件或提供 API Key。">With Python 3.11+ and Git, reproduce the paired benchmark and synthetic judge comparison. No packages or API key required.</p>
+<div class="code"><button id="copy" data-zh="複製">Copy</button><pre tabindex="0"><code>git clone https://github.com/temporarymeuser-netizen/llm-werewolf-arena.git
+cd llm-werewolf-arena
+python examples/demo.py</code></pre></div>
+<div class="links"><a id="guide" href="https://github.com/temporarymeuser-netizen/llm-werewolf-arena#quickstart" data-zh="完整教學 ↗">Full guide ↗</a><a href="https://github.com/temporarymeuser-netizen/llm-werewolf-arena/blob/main/docs/judge-audit.md" data-zh="裁判分析 ↗">Judge protocol ↗</a><a href="https://github.com/temporarymeuser-netizen/llm-werewolf-arena/issues/new?template=reproduction.yml" data-zh="回報重現結果 ↗">Report a reproduction ↗</a></div></section>
+<footer class="row heading"><span>LLM Werewolf Arena · MIT</span><a href="#home" data-zh="回到頂端 ↑">Back to top ↑</a></footer>
+</div></main></body></html>

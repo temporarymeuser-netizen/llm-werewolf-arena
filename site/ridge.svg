@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 550">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#dceae1"/><stop offset=".64" stop-color="#f8f1d9"/><stop offset="1" stop-color="#fff0c8"/></linearGradient>
+ <linearGradient id="sun" x2=".25" y2="1"><stop stop-color="#f9c66b"/><stop offset="1" stop-color="#f49245"/></linearGradient>
+ <linearGradient id="mist"><stop stop-color="#faf9f2"/><stop offset=".17" stop-color="#faf9f2" stop-opacity=".87"/><stop offset=".45" stop-color="#faf9f2" stop-opacity="0"/></linearGradient>
+ <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".52" numOctaves="3" stitchTiles="stitch"/></filter>
+ <path id="pine" d="M0 0l-3 12 2-1-6 12 5-3-9 16 7-4-10 16 9-4-12 17 10-4-14 18 12-3-14 16 20-5L-2 100h4l1-17 19 6-13-17 11 4L6 56l11 6L5 43l9 6L4 32l7 5-9-16 6 3-7-14 2 2Z"/>
+ <g id="pines"><use href="#pine" transform="scale(.73)"/><use href="#pine" transform="translate(18 19) scale(.48)"/><use href="#pine" transform="translate(35 -24)"/><use href="#pine" transform="translate(57 6) scale(.73)"/><use href="#pine" transform="translate(75 20) scale(.54)"/><use href="#pine" transform="translate(89 -7) scale(.85)"/></g>
+ <g id="grove"><use href="#pines"/><use href="#pines" transform="translate(96 13) scale(.8)"/><use href="#pines" transform="translate(175 -6) scale(1.12)"/></g>
+ <path id="bird" d="M0 0q8-2 13 5Q19-4 31-4 20 0 14 10 8 3 0 0" fill="#244c46"/>
+</defs>
+<path fill="url(#sky)" d="M0 0h1000v550H0z"/>
+<circle cx="560" cy="231" r="157" fill="url(#sun)"/>
+<g fill="none" stroke="#fdfef2" opacity=".9">
+<circle cx="560" cy="231" r="169"/><circle cx="560" cy="231" r="181" stroke-dasharray="1 7"/></g>
+<g fill="#fffbed" opacity=".7">
+<path d="M39 198h344l93-4-52-4-76-1-72-13-37 2-39 9-86 1Z"/>
+<path d="M625 149l84-3 45-8 26 2 53-14 32 7 68 6 67-3v15zM299 247l91-8 39 1 54-5 48 6 50 3-101 4zM801 76l58-6 36 2 43-9 62 5v8z"/>
+</g>
+<use href="#bird" transform="translate(344 133) scale(.76) rotate(-5)"/><use href="#bird" transform="translate(391 103) scale(1.05) rotate(12)"/><use href="#bird" transform="translate(425 150) scale(.56)"/><use href="#bird" transform="translate(327 165) scale(.42)"/>
+<path fill="#b5cdc0" d="M0 335l124-28 50 3 70-46 27 7 53-30 44 44 42-17 53 41 23 2 64 47 50-32 53-16 74-60 22 7 68-54 15 2 23-23 72 52 73-45v361H0Z"/>
+<path fill="#f4f3dc" opacity=".84" d="m757 258 60-55 15 2 23-23 72 52-37-15-25-14 4 14-16-14-29 33 6-20-26 23 3-12zM248 282l76-41 44 44-40-25 6 14-21-10-18 16 2-10z"/>
+<path fill="#83ac9e" d="M0 387l145-33 61-36 55-17 38-10 70 35 19-4 52 26 34 4 54 22 57-16 71-31 61-2 87-43 18 5 66-33 61-3 51-24v323H0Z"/>
+<g fill="#598e82">
+<use href="#grove" transform="translate(252 333) rotate(11) scale(.44)"/><use href="#grove" transform="translate(755 335) rotate(-12) scale(.6)"/>
+<path d="M0 447L114 378 242 339 317 353 415 375 493 403 641 363 783 342 1000 266V550H0Z"/>
+</g>
+<path fill="#fee4ae" d="M162 418q182-20 288-23l49-6 75 5-132 14 17 6 85 5-105 19 18 10-69 13-160-21z"/>
+<g fill="#306960"><use href="#grove" transform="translate(70 322) rotate(10) scale(.95)"/><use href="#grove" transform="translate(330 391) rotate(10) scale(.38)"/>
+<path d="M0 413l162-35 108 20 65 25 100 6 65 37 500-126v210H0z"/>
+<use href="#grove" transform="translate(816 273) rotate(-8) scale(1.03)"/>
+</g>
+<!-- A seated wolf, silhouetted against the sun -->
+<g fill="#102f31">
+<path d="M563 384l10-8 10-1 10-42-3-51-10-13 1 13-12-17-2 9-9-28 1-17-9 7 3-14 12-21-1-9-28-19-12-15 19 9 12 1-39-30-3-12 8-2 35 16 21 2 21 12 10-5 26-17-4 31 14-6-6 27 17 20-9-3 24 30-12-4 24 35-9-3 11 23 30 25 21 23 17 21 12 20 19 16 34 11 25 22 19 30-9-4 8 24-17-10 5 10-36-20-30-29-59-14-61-3-23-3-2-8 10-7 20-2-15-17-4-16-6-11-8 4-2 37 3 18-33-2 3-10 8-4-1-26-12 39-4 3z"/>
+<path d="M400 550l9-45 41-32-14-9 27-24 7-27 25-4 21-24 50-3 68-5 38 6 34-1 70 15 106 79 118-33v107z"/>
+</g>
+<path fill="#28504c" d="M578 179l19-6-17 27-17 14 17-8-11 24 17-17-5 30 28-41 4 17 10-35-12 10-6-19-4 6zM636 247l29 34 31 34-25-14 6 18-33-38 8 2zM640 364l17-31 27-10 21 8-25-3-18 13zM467 442l48-52 79-6-29 6-34 3-26 32 9-25zM438 464l72-18-31 13-16 23 1-15zM614 405l55-13 71 8-70-1-41 9 15 23z"/>
+<path fill="#f7c880" d="M558 157l11 2-3 3zM615 161l14-20-4 19zM519 131l36 14-9 1z"/>
+<g fill="#143f3c"><use href="#grove" transform="translate(823 322) scale(1.65)"/><use href="#pine" transform="translate(937 153) scale(3.5)"/><path d="M768 423l232-78v205H737z"/></g>
+<g fill="#0b292b">
+<use href="#pine" transform="translate(994 69) scale(5.9)"/><use href="#pine" transform="translate(884 254) scale(3.4)"/><use href="#grove" transform="translate(702 444) scale(1.6)"/>
+<use href="#grove" transform="translate(171 457) rotate(9) scale(.8)"/><use href="#pine" transform="translate(290 375) scale(1.99)"/><use href="#pine" transform="translate(361 435) scale(1.52)"/>
+<path d="M0 519l236-37 140 43 45-19 13 10 79-44-34 60 106-78-24 64 73-21 33-35 333 36v52H0Z"/>
+</g>
+<path fill="url(#mist)" d="M0 0h1000v550H0z"/>
+<path filter="url(#grain)" opacity=".09" d="M0 0h1000v550H0z"/>
+</svg>

@@ -1,5 +1,9 @@
 # LLM Werewolf Arena
 
+**[Try the browser demo](https://temporarymeuser-netizen.github.io/llm-werewolf-arena/#replay)** · [Explore the benchmark](https://temporarymeuser-netizen.github.io/llm-werewolf-arena/#benchmark) · [Rebuild the site data](docs/website.md)
+
+Follow public votes and guess a wolf before the roles are revealed. Explore six scripted games by seed, compare two strategies and download the sample. No login, API key or local setup required.
+
 [繁體中文六人局教學](docs/quickstart.zh-TW.md) · [Reproduce the paired benchmark](benchmarks/README.md#paired-control)
 
 [![Python CI](https://github.com/temporarymeuser-netizen/llm-werewolf-arena/actions/workflows/ci.yml/badge.svg)](https://github.com/temporarymeuser-netizen/llm-werewolf-arena/actions/workflows/ci.yml) · [Releases](https://github.com/temporarymeuser-netizen/llm-werewolf-arena/releases) · [Roadmap](ROADMAP.md) · [Experiment protocol](benchmarks/README.md)

@@ -8,6 +8,26 @@ Run hidden-role experiments with language models from a Python terminal. Give ea
 
 Python 3.11+ • MIT • 6–18 seats • 28 roles • No runtime dependencies
 
+## Try six games without an API key
+
+From a current source checkout, run one command with Python 3.11+. The demo uses a temporary directory, checks the results against the published fixture and prints two text charts. No installation or network access is needed after checkout.
+
+```sh
+python examples/demo.py
+```
+
+```text
+first        [#######             ]  33.3%  6/18 seats
+last         [#######             ]  33.3%  6/18 seats
+
+good         [                    ]   0.0%  0/24 seats
+wolves       [####################] 100.0%  12/12 seats
+```
+
+Both scripts play both factions. The wolves win every game in this control. The demo then introduces two known scoring effects so you can see how changing judges or the order of the role list affects agreement. These are synthetic checks.
+
+[Interpret the judge comparison](docs/judge-audit.md) · [View CI runs](https://github.com/temporarymeuser-netizen/llm-werewolf-arena/actions/workflows/ci.yml) · [Report your reproduction](https://github.com/temporarymeuser-netizen/llm-werewolf-arena/issues/new?template=reproduction.yml)
+
 ## Quickstart
 
 Try the [v0.1.0 wheel](https://github.com/temporarymeuser-netizen/llm-werewolf-arena/releases/tag/v0.1.0) in a Python 3.11+ environment. From the folder containing the downloaded wheel, run

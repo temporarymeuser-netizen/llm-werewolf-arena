@@ -1,5 +1,9 @@
 # 六人局快速入門
 
+在目前的原始碼根目錄執行 `python examples/demo.py`，只需 Python 3.11 以上，不需安裝套件或設定金鑰。示範會在暫存目錄跑六局，核對基準，並印出席位勝率與模擬裁判的一致率。結束後自動清除暫存戰報。
+
+若已有安裝新版程式與本機戰報，可執行 `werewolf-arena --chart reports/RUN_ID` 查看分陣營圖表。用 `werewolf-arena --offline --audit-judges reports/RUN_ID/game-0001.json` 檢查模擬裁判。A、B 代表兩個裁判，1、2 代表原始與反轉的角色列表。n 是雙方都給分的席位數。沒有共同評分時顯示 n/a。詳見[裁判分析](judge-audit.md)。請勿公開 audit.json。
+
 使用 Python 3.11 以上版本與 Git。在 Windows PowerShell 執行以下指令。若已下載原始碼，直接在專案根目錄從建立虛擬環境開始。以下新指令需要目前分支的原始碼，v0.1.0 安裝檔尚未包含配對實驗和成本估算。
 
 ```powershell

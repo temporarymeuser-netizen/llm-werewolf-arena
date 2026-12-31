@@ -1,5 +1,9 @@
 # 六人局快速入門
 
+[免安裝對局回放](https://temporarymeuser-netizen.github.io/llm-werewolf-arena/#replay) · [評測儀表板](https://temporarymeuser-netizen.github.io/llm-werewolf-arena/#benchmark)
+
+網站使用六局固定腳本的公開投票紀錄。回放時可以先猜狼人，再揭曉角色。下載的 JSON 包含示範角色答案，請在體驗後再查看。網站不會要求 API Key。
+
 在目前的原始碼根目錄執行 `python examples/demo.py`，只需 Python 3.11 以上，不需安裝套件或設定金鑰。示範會在暫存目錄跑六局，核對基準，並印出席位勝率與模擬裁判的一致率。結束後自動清除暫存戰報。
 
 若已有安裝新版程式與本機戰報，可執行 `werewolf-arena --chart reports/RUN_ID` 查看分陣營圖表。用 `werewolf-arena --offline --audit-judges reports/RUN_ID/game-0001.json` 檢查模擬裁判。A、B 代表兩個裁判，1、2 代表原始與反轉的角色列表。n 是雙方都給分的席位數。沒有共同評分時顯示 n/a。詳見[裁判分析](judge-audit.md)。請勿公開 audit.json。

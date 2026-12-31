@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Explore the six-game offline control in a bilingual browser dashboard with a step-by-step voting replay.
+
 - Compare same-order and reversed-order judge variation with `--repeatability`. Report matched seats, missing ratings and standard errors across distinct deal seeds.
 
 - Compare two judges under original and reversed role ordering with `--audit-judges`.
